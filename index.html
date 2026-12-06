@@ -162,7 +162,7 @@
 <script>
 const G_ORIGIN = String.fromCharCode(104,116,116,112,115,58,47,47,100,111,99,115,46,103,111,111,103,108,101,46,99,111,109);
 const FORM_ACTION = G_ORIGIN + "/forms/d/e/1FAIpQLSdqk6oQCtYHWJYguUrbhHUWS7D18X0f_L32yPXu9hdhzL6T9Q/formResponse";
-const CSV_SOURCE = G_ORIGIN + "/spreadsheets/d/e/2PACX-1vQFzCXZygp0guDA_jM5jSi5p9SWATKvsWXz_-dAIj9SQdUWuJBc4PDnrBLLofNvbDK8Wn0m04TGxedu/pub?output=csv";
+const CSV_SOURCE = G_ORIGIN + "/spreadsheets/d/" + "1twrgUuG9qItENW5wP70KqhPW7W0_TXUNn_hZSumjJIg" + "/gviz/tq?tqx=out:csv";
 
 const ENTRY_THEME_ID = "entry.1803798662";
 const ENTRY_DEVICE_ID = "entry.629797105";
@@ -247,7 +247,10 @@ function renderUI() {
     `;
   }).join("");
 }
+let isSyncing = false;
 async function fetchVotes(isManual = false) {
+  if (isSyncing) return;
+  isSyncing = true;
   const syncEl = document.getElementById("syncText");
   if (isManual) syncEl.textContent = "Memperbarui...";
   try {
@@ -259,11 +262,14 @@ async function fetchVotes(isManual = false) {
     let fallbackIdx = 0;
 
     rows.forEach(row => {
-      const themeMatch = THEMES.find(t => row.includes(t.formVal));
-      if (!themeMatch) return;
       const devMatch = row.match(/DEV-[A-Z0-9]+-[A-Z0-9]+/i);
       const uniqueKey = devMatch ? devMatch[0].toUpperCase() : ("ANON-" + (++fallbackIdx));
-      latestVotePerDevice[uniqueKey] = themeMatch.formVal;
+      if (row.includes("CANCEL_VOTE")) {
+        delete latestVotePerDevice[uniqueKey];
+        return;
+      }
+      const themeMatch = THEMES.find(t => row.includes(t.formVal));
+      if (themeMatch) latestVotePerDevice[uniqueKey] = themeMatch.formVal;
     });
 
     const freshMap = {};
@@ -277,16 +283,29 @@ async function fetchVotes(isManual = false) {
     const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     syncEl.textContent = `Live • Update ${jam} WIB`;
     renderUI();
-  } catch (err) {
+    } catch (err) {
     syncEl.textContent = "Menunggu koneksi data...";
+  } finally {
+    isSyncing = false;
   }
 }
+
 
 function castVote(themeId) {
   if (activeChoiceId !== "") return;
   const target = THEMES.find(t => t.id === themeId);
   if (!target) return;
 
+  // 1. Langsung naikkan angka di layar dalam 0 detik
+  voteMap[target.formVal] = (voteMap[target.formVal] || 0) + 1;
+  totalUniqueVotes += 1;
+  document.getElementById("mTotalVotes").textContent = totalUniqueVotes;
+
+  activeChoiceId = themeId;
+  localStorage.setItem("dpib2_eu_selected_id", themeId);
+  renderUI();
+
+  // 2. Kirim ke Google Forms di latar belakang
   const payload = new FormData();
   payload.append(ENTRY_THEME_ID, target.formVal);
   if (ENTRY_DEVICE_ID !== "entry.GANTI_DEVICE_ID") {
@@ -294,19 +313,32 @@ function castVote(themeId) {
   }
   fetch(FORM_ACTION, { method: "POST", mode: "no-cors", body: payload });
 
-  activeChoiceId = themeId;
-  localStorage.setItem("dpib2_eu_selected_id", themeId);
-  renderUI();
-
-  setTimeout(() => fetchVotes(false), 2500);
-  setTimeout(() => fetchVotes(false), 6000);
+  setTimeout(() => fetchVotes(false), 3000);
+  setTimeout(() => fetchVotes(false), 8000);
 }
 
 function unlockChoice() {
+  if (activeChoiceId !== "") {
+    const prevTarget = THEMES.find(t => t.id === activeChoiceId);
+    // 1. Langsung kurangi angka di layar dalam 0 detik
+    if (prevTarget && voteMap[prevTarget.formVal] > 0) {
+      voteMap[prevTarget.formVal] -= 1;
+      totalUniqueVotes = Math.max(0, totalUniqueVotes - 1);
+      document.getElementById("mTotalVotes").textContent = totalUniqueVotes;
+    }
+
+    const payload = new FormData();
+    payload.append(ENTRY_DEVICE_ID, deviceToken + "-CANCEL_VOTE");
+    fetch(FORM_ACTION, { method: "POST", mode: "no-cors", body: payload });
+  }
   activeChoiceId = "";
   localStorage.removeItem("dpib2_eu_selected_id");
   renderUI();
+
+  setTimeout(() => fetchVotes(false), 3000);
+  setTimeout(() => fetchVotes(false), 8000);
 }
+
 
 function setFilter(category, btnEl) {
   activeCategory = category;
@@ -342,7 +374,7 @@ function copyReportWA() {
 
 renderUI();
 fetchVotes(false);
-setInterval(() => fetchVotes(false), 12000);
+setInterval(() => fetchVotes(false), 1000);
 </script>
 </body>
 </html>

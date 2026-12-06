@@ -3,22 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Katalog Tema Yearbook — XII DPIB 2 (Angkatan 63)</title>
+<title>Katalog & Voting Live Yearbook — XII DPIB 2 (Angkatan 63)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
   body { background: #090d16; color: #f1f5f9; padding: 24px 16px 96px; line-height: 1.5; }
   .container { max-width: 1020px; margin: 0 auto; }
   header { text-align: center; margin-bottom: 24px; }
-  .badge-top { display: inline-block; background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); padding: 5px 14px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .badge-top { display: inline-block; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.4); padding: 5px 14px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
   h1 { font-size: 28px; font-weight: 800; margin-top: 12px; color: #fff; }
-  .subtitle { color: #94a3b8; font-size: 14px; margin-top: 6px; }
-  .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 24px; }
+  .subtitle { color: #94a3b8; font-size: 14px; margin-top: 6px; max-width: 640px; margin-inline: auto; }
+  .live-bar { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .btn-live { background: #1e293b; color: #38bdf8; border: 1px solid #0284c7; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-live:hover { background: #0284c7; color: #fff; }
+  .filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 24px; }
   .f-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
   .f-btn.active { background: #f59e0b; color: #090d16; border-color: #f59e0b; font-weight: 700; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
   .card { background: #111827; border: 1px solid #1f2937; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
   .card.selected { border: 2px solid #10b981; box-shadow: 0 0 20px rgba(16,185,129,0.2); }
-  .card.dimmed { opacity: 0.55; }
+  .card.dimmed { opacity: 0.6; }
   .img-wrap { position: relative; width: 100%; height: 240px; background: #1e293b; overflow: hidden; cursor: zoom-in; }
   .img-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
   .zoom-hint { position: absolute; bottom: 10px; right: 10px; background: rgba(9,13,22,0.8); color: #fff; padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 600; }
@@ -37,7 +40,7 @@
   .summary-box { margin-top: 36px; background: #111827; border: 1px solid #1f2937; border-radius: 18px; padding: 22px; }
   .summary-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
   .btn-copy { background: #10b981; color: #052e16; border: none; padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 800; cursor: pointer; }
-  .sum-row { display: flex; justify-content: space-between; background: #090d16; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; border: 1px solid #1f2937; }
+  .sum-row { display: flex; justify-content: space-between; align-items: center; background: #090d16; padding: 12px 14px; border-radius: 10px; margin-bottom: 8px; font-size: 13px; border: 1px solid #1f2937; }
   .bottom-bar { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(15,23,42,0.97); border-top: 1px solid #334155; padding: 12px 16px; z-index: 9000; backdrop-filter: blur(8px); }
   .bottom-bar.show { display: block; }
   .bottom-inner { max-width: 1020px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -55,9 +58,12 @@
 <body>
 <div class="container">
   <header>
-    <span class="badge-top">Deadline Malam Ini • 1 Orang = 1 Pilihan</span>
+    <span class="badge-top">● LIVE VOTING REAL-TIME • 1 ORANG = 1 PILIHAN</span>
     <h1>Pilihan Tema Yearbook — XII DPIB 2</h1>
-    <p class="subtitle">Semua tema di bawah ini 100% BELUM DIPAKAI oleh 21 kelas lain. Klik foto untuk melihat ukuran penuh, lalu pilih 1 tema terbaikmu!</p>
+    <p class="subtitle">Semua tema di bawah ini 100% BELUM DIPAKAI oleh 21 kelas lain. Klik foto untuk ukuran penuh, pilih 1 tema, dan pantau perolehan suara kelas secara langsung!</p>
+    <div class="live-bar">
+      <button class="btn-live" onclick="loadLiveCounts(true)">🔄 Segarkan Angka Live (<span id="totalVotes">0</span> Suara Masuk)</button>
+    </div>
   </header>
 
   <div class="filters">
@@ -72,10 +78,10 @@
   <div class="summary-box">
     <div class="summary-head">
       <div>
-        <h2 style="font-size:18px;font-weight:800;">Konfirmasi Pilihanmu</h2>
-        <p style="font-size:12px;color:#94a3b8;">Setelah memilih 1 tema, tekan tombol hijau untuk menyalin pilihanmu ke WhatsApp.</p>
+        <h2 style="font-size:18px;font-weight:800;">Rekap Perolehan Suara Live Kelas</h2>
+        <p style="font-size:12px;color:#94a3b8;" id="syncStatus">Menyinkronkan data dari server kelas...</p>
       </div>
-      <button class="btn-copy" onclick="copyWA()">Salin Pilihan ke WhatsApp</button>
+      <button class="btn-copy" onclick="copyWA()">Salin Hasil Live ke WhatsApp</button>
     </div>
     <div id="summaryList"></div>
   </div>
@@ -83,7 +89,7 @@
 
 <div class="bottom-bar" id="bottomBar">
   <div class="bottom-inner">
-    <div class="bottom-info">Dipilih: <strong id="chosenLabel" style="color:#34d399;">-</strong></div>
+    <div class="bottom-info">Pilihanmu: <strong id="chosenLabel" style="color:#34d399;">-</strong></div>
     <div class="bottom-btns">
       <button class="btn-sm-cancel" onclick="resetChoice()">🔄 Ganti Pilihan</button>
       <button class="btn-sm-wa" onclick="copyWA()">Salin ke WA</button>
@@ -98,18 +104,22 @@
 </div>
 
 <script>
-const dataTema = [
-  { id: "dark-academia", title: "1. Dark Academia (Arsitek Klasik)", tag: "Estetik", budget: "Sedang (Pinjam / Thrift)", outfit: "Blazer cokelat/hitam, vest rajut, kemeja putih/krem, celana bahan gelap, dasi, kacamata klasik.", why: "Sangat nyambung dengan identitas anak DPIB/Arsitektur dan 100% belum dipakai kelas lain.", img: "Dark Academia.jpg" },
-  { id: "grunge-90s", title: "2. 90s Grunge / Thrift Flannel", tag: "Hemat", budget: "Super Hemat (Pakai Baju Rumah)", outfit: "Kemeja flanel kotak-kotak, kaos hitam/band, jaket denim, celana jeans/cargo, sepatu kanvas.", why: "Anti ribet dan murah—hampir semua teman sekelas pasti punya kemeja flanel atau jaket jeans.", img: "90s Grunge Flannel.jpg" },
-  { id: "gorpcore", title: "3. Gorpcore / Outdoor Explorer", tag: "Unik", budget: "Hemat - Sedang", outfit: "Jaket parasut/windbreaker, rompi banyak kantong (utility vest), celana cargo, topi rimba/kupluk.", why: "Kesan tangguh ala anak teknik lapangan dan belum ada satu pun kelas yang mengambil konsep outdoor.", img: "Gorpcore Outdoor.jpg" },
+const FORM_POST_URL = "https://google.com";
+const ENTRY_ID = "entry.1803798662";
+const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQFzCXZygp0guDA_jM5jSi5p9SWATKvsWXz_-dAIj9SQdUWuJBc4PDnrBLLofNvbDK8Wn0m04TGxedu/pub?output=csv";
 
-  { id: "cyberpunk", title: "4. Cyberpunk / Futuristic Techwear", tag: "Unik", budget: "Sedang", outfit: "Outfit serba hitam/abu gelap, jaket hoodie/tactical, celana cargo hitam, kacamata hitam sporty.", why: "Kesan modern, tajam, dan sangat keren kalau diedit dengan tone warna gelap-neon.", img: "Cyberpunk Techwear.jpg" },
-  { id: "varsity-ivy", title: "5. Ivy League / College Varsity", tag: "Hemat", budget: "Hemat", outfit: "Jaket varsity, sweater kerah V, kemeja oxford, celana chino krem/navy, sneakers putih.", why: "Tampilan kompak ala mahasiswa kampus luar negeri yang rapi dan segar.", img: "Ivy League Varsity.jpg" },
-  { id: "monochrome", title: "6. Monochrome Noir (Hitam-Putih Editorial)", tag: "Estetik", budget: "Super Hemat", outfit: "Bebas model baju (kemeja, turtleneck, jaket kulit, atau dress) asalkan 100% hitam, putih, atau abu.", why: "Solusi paling aman untuk menyatukan selera baju seluruh anak kelas tanpa perlu membeli kostum baru.", img: "Monochrome Hitam-Putih.jpg" }
+const dataTema = [
+  { id: "dark-academia", formVal: "1. Dark Academia (Arsitek Klasik)", title: "1. Dark Academia (Arsitek Klasik)", tag: "Estetik", budget: "Sedang (Pinjam / Thrift)", outfit: "Blazer cokelat/hitam, vest rajut, kemeja putih/krem, celana bahan gelap, dasi, kacamata klasik.", why: "Sangat nyambung dengan identitas anak DPIB/Arsitektur dan 100% belum dipakai kelas lain.", img: "Dark Academia.jpg" },
+  { id: "grunge-90s", formVal: "2. 90s Grunge / Thrift Flannel", title: "2. 90s Grunge / Thrift Flannel", tag: "Hemat", budget: "Super Hemat (Pakai Baju Rumah)", outfit: "Kemeja flanel kotak-kotak, kaos hitam/band, jaket denim, celana jeans/cargo, sepatu kanvas.", why: "Anti ribet dan murah—hampir semua teman sekelas pasti punya kemeja flanel atau jaket jeans.", img: "90s Grunge Flannel.jpg" },
+  { id: "gorpcore", formVal: "3. Gorpcore / Outdoor Explorer", title: "3. Gorpcore / Outdoor Explorer", tag: "Unik", budget: "Hemat - Sedang", outfit: "Jaket parasut/windbreaker, rompi banyak kantong (utility vest), celana cargo, topi rimba/kupluk.", why: "Kesan tangguh ala anak teknik lapangan dan belum ada satu pun kelas yang mengambil konsep outdoor.", img: "Gorpcore Outdoor.jpg" },
+  { id: "cyberpunk", formVal: "4. Cyberpunk / Futuristic Techwear", title: "4. Cyberpunk / Futuristic Techwear", tag: "Unik", budget: "Sedang", outfit: "Outfit serba hitam/abu gelap, jaket hoodie/tactical, celana cargo hitam, kacamata hitam sporty.", why: "Kesan modern, tajam, dan sangat keren kalau diedit dengan tone warna gelap-neon.", img: "Cyberpunk Techwear.jpg" },
+  { id: "varsity-ivy", formVal: "5. Ivy League / College Varsity", title: "5. Ivy League / College Varsity", tag: "Hemat", budget: "Hemat", outfit: "Jaket varsity, sweater kerah V, kemeja oxford, celana chino krem/navy, sneakers putih.", why: "Tampilan kompak ala mahasiswa kampus luar negeri yang rapi dan segar.", img: "Ivy League Varsity.jpg" },
+  { id: "monochrome", formVal: "6. Monochrome Noir (Hitam-Putih Editorial)", title: "6. Monochrome Noir (Hitam-Putih Editorial)", tag: "Estetik", budget: "Super Hemat", outfit: "Bebas model baju (kemeja, turtleneck, jaket kulit, atau dress) asalkan 100% hitam, putih, atau abu.", why: "Solusi paling aman untuk menyatukan selera baju seluruh anak kelas tanpa perlu membeli kostum baru.", img: "Monochrome Hitam-Putih.jpg" }
 ];
 
-let selectedId = localStorage.getItem("yb_dpib2_single_choice") || "";
+let selectedId = localStorage.getItem("yb_dpib2_live_choice") || "";
 let currentCat = "ALL";
+let liveCounts = {};
 
 function render() {
   const bar = document.getElementById("bottomBar");
@@ -121,13 +131,14 @@ function render() {
   document.getElementById("grid").innerHTML = list.map(item => {
     const isChosen = selectedId === item.id;
     const isLocked = selectedId !== "" && !isChosen;
+    const count = liveCounts[item.formVal] || 0;
     return `
       <div class="card ${isChosen ? 'selected' : (isLocked ? 'dimmed' : '')}">
         <div>
           <div class="img-wrap" onclick="openModal('${encodeURI(item.img)}', '${item.title}')">
             <img src="${encodeURI(item.img)}" alt="${item.title}">
             <span class="tag-pill">${item.tag}</span>
-            <span class="vote-pill">${isChosen ? '✓ Pilihanmu' : '0 Suara'}</span>
+            <span class="vote-pill">${count} Suara</span>
             <span class="zoom-hint">🔍 Lihat Full</span>
           </div>
           <div class="card-body">
@@ -147,25 +158,90 @@ function render() {
       </div>`;
   }).join("");
 
-  document.getElementById("summaryList").innerHTML = dataTema.map(item => `
-    <div class="sum-row" style="${selectedId === item.id ? 'border-color:#10b981;' : ''}">
-      <span>${item.title}</span>
-      <strong style="color:${selectedId === item.id ? '#34d399' : '#64748b'};">${selectedId === item.id ? '✓ DIPILIH (1 suara)' : '0 suara'}</strong>
-    </div>`).join("");
+  const sorted = [...dataTema].sort((a, b) => (liveCounts[b.formVal] || 0) - (liveCounts[a.formVal] || 0));
+  document.getElementById("summaryList").innerHTML = sorted.map((item, idx) => {
+    const count = liveCounts[item.formVal] || 0;
+    const isTop = idx === 0 && count > 0;
+    return `
+      <div class="sum-row" style="${isTop ? 'border-color:#10b981;' : ''}">
+        <span>${isTop ? '👑 ' : ''}${item.title}</span>
+        <strong style="color:${isTop ? '#34d399' : '#fbbf24'};">${count} suara</strong>
+      </div>`;
+  }).join("");
 }
 
-function chooseTheme(id) { if (!selectedId) { selectedId = id; localStorage.setItem("yb_dpib2_single_choice", id); render(); } }
-function resetChoice() { selectedId = ""; localStorage.removeItem("yb_dpib2_single_choice"); render(); }
-function openModal(src, title) { document.getElementById("lbImg").src = src; document.getElementById("lbCap").textContent = title; document.getElementById("lightbox").classList.add("open"); }
-function setFilter(cat, btn) { currentCat = cat; document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); render(); }
-function copyWA() {
-  const chosenObj = dataTema.find(x => x.id === selectedId);
-  if (!chosenObj) return alert("Pilih 1 tema dulu di atas!");
-  navigator.clipboard.writeText(`*VOTING TEMA YEARBOOK XII DPIB 2 (ANGKATAN 63)*\n\nSaya memilih:\n✅ *${chosenObj.title}*`);
-  alert("Pilihanmu berhasil disalin! Silakan paste ke grup WA kelas.");
+async function loadLiveCounts(manual = false) {
+  const statusEl = document.getElementById("syncStatus");
+  if (manual) statusEl.textContent = "Memperbarui data terbaru...";
+  try {
+    const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
+    const text = await res.text();
+    const lines = text.split(/\r?\n/).slice(1).filter(l => l.trim() !== "");
+    const counts = {};
+    dataTema.forEach(t => counts[t.formVal] = 0);
+    lines.forEach(line => {
+      dataTema.forEach(t => {
+        if (line.includes(t.formVal)) counts[t.formVal]++;
+      });
+    });
+    liveCounts = counts;
+    document.getElementById("totalVotes").textContent = lines.length;
+    const now = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    statusEl.textContent = `Data live terhubung • Diperbarui pukul ${now} WIB`;
+    render();
+  } catch (e) {
+    statusEl.textContent = "Menunggu sinkronisasi Google Sheets...";
+  }
 }
+
+function chooseTheme(id) {
+  if (selectedId) return;
+  const item = dataTema.find(x => x.id === id);
+  if (!item) return;
+
+  const formData = new FormData();
+  formData.append(ENTRY_ID, item.formVal);
+  fetch(FORM_POST_URL, { method: "POST", mode: "no-cors", body: formData });
+
+  selectedId = id;
+  localStorage.setItem("yb_dpib2_live_choice", id);
+  liveCounts[item.formVal] = (liveCounts[item.formVal] || 0) + 1;
+  document.getElementById("totalVotes").textContent = Object.values(liveCounts).reduce((a, b) => a + b, 0);
+  render();
+  setTimeout(() => loadLiveCounts(false), 3000);
+}
+
+function resetChoice() {
+  selectedId = "";
+  localStorage.removeItem("yb_dpib2_live_choice");
+  render();
+}
+
+function openModal(src, title) {
+  document.getElementById("lbImg").src = src;
+  document.getElementById("lbCap").textContent = title;
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function setFilter(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll(".f-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  render();
+}
+
+function copyWA() {
+  const sorted = [...dataTema].sort((a, b) => (liveCounts[b.formVal] || 0) - (liveCounts[a.formVal] || 0));
+  let text = "*REKAP LIVE VOTING TEMA YEARBOOK XII DPIB 2 (ANGKATAN 63)*\n\n";
+  sorted.forEach(x => text += `• ${x.title}: ${liveCounts[x.formVal] || 0} suara\n`);
+  text += `\nPeringkat 1 Sementara: *${sorted[0].title}*`;
+  navigator.clipboard.writeText(text);
+  alert("Rekap live berhasil disalin! Silakan paste ke grup WA kelas.");
+}
+
 render();
+loadLiveCounts(false);
+setInterval(() => loadLiveCounts(false), 15000);
 </script>
 </body>
 </html>
-
